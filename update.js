@@ -50,34 +50,42 @@ async function fetchInflate(url) {
 }
 
 async function fetchJSON(url, outputDir, name) {
-  const data = await fetchInflate(url);
-  if (/^<!doctype html>/.test(data)) {
-    console.log(`Failed to fetch ${url}`);
-  } else {
-    await makeDirectory(outputDir);
-    const parsedData = JSON.parse(data);
-    const filePath = path.join(outputDir, `Get${name}.gz`);
-    const json = JSON.stringify(parsedData);
-    const encoder = new TextEncoder();
-    const buffer = encoder.encode(json);
-    const compressed = gzipSync(buffer);
-    await fs.promises.writeFile(filePath, Buffer.from(compressed));
-    console.log(`Successfully fetched ${url}`);
+  try {
+    const data = await fetchInflate(url);
+    if (/^<!doctype html>/.test(data)) {
+      console.log(`Failed to fetch ${url}`);
+    } else {
+      await makeDirectory(outputDir);
+      const parsedData = JSON.parse(data);
+      const filePath = path.join(outputDir, `Get${name}.gz`);
+      const json = JSON.stringify(parsedData);
+      const encoder = new TextEncoder();
+      const buffer = encoder.encode(json);
+      const compressed = gzipSync(buffer);
+      await fs.promises.writeFile(filePath, Buffer.from(compressed));
+      console.log(`Successfully fetched ${url}`);
+    }
+  } catch (e) {
+    console.log(`Failed to fetch ${url}. ${e}`);
   }
 }
 
 async function fetchXML(url, outputDir, name) {
-  const data = await fetchInflate(url);
-  if (/^<!doctype html>/.test(data)) {
-    console.log(`Failed to fetch ${url}`);
-  } else {
-    await makeDirectory(outputDir);
-    const filePath = path.join(outputDir, `Get${name}.gz`);
-    const encoder = new TextEncoder();
-    const buffer = encoder.encode(data);
-    const compressed = gzipSync(buffer);
-    await fs.promises.writeFile(filePath, Buffer.from(compressed));
-    console.log(`Successfully fetched ${url}`);
+  try {
+    const data = await fetchInflate(url);
+    if (/^<!doctype html>/.test(data)) {
+      console.log(`Failed to fetch ${url}`);
+    } else {
+      await makeDirectory(outputDir);
+      const filePath = path.join(outputDir, `Get${name}.gz`);
+      const encoder = new TextEncoder();
+      const buffer = encoder.encode(data);
+      const compressed = gzipSync(buffer);
+      await fs.promises.writeFile(filePath, Buffer.from(compressed));
+      console.log(`Successfully fetched ${url}`);
+    }
+  } catch (e) {
+    console.log(`Failed to fetch ${url}. ${e}`);
   }
 }
 
